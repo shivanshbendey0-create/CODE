@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Men's Fashion</title>
+  <style>
+    :root {
+      --primary: #111;
+      --accent: #c9a227;
+      --bg: #0a0a0a;
+      --card: #181818;
+      --text: #e0e0e0;
+      --text-light: #aaa;
+      --sidebar: #151515;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      font-family:system-ui, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+    header {
+      background:var(--primary);
+      padding:1.1rem 1.8rem;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      border-bottom:1px solid #222;
+      position:sticky;
+      top:0;
+      z-index:100;
+    }
+    h1 { font-size:1.9rem; color:var(--accent); margin:0; }
+    .dots { font-size:2.6rem; cursor:pointer; user-select:none; }
+    .dots:hover { color:var(--accent); }
+
+    .layout { display:flex; flex:1; }
+    aside {
+      width:260px;
+      background:var(--sidebar);
+      border-right:1px solid #222;
+      padding:2rem 0;
+      flex-shrink:0;
+    }
+    .nav-item {
+      padding:1rem 1.8rem;
+      cursor:pointer;
+      font-size:1.05rem;
+      color:var(--text-light);
+      transition:0.15s;
+    }
+    .nav-item:hover,
+    .nav-item.active {
+      background:#1e1e1e;
+      color:white;
+    }
+    .nav-item.active {
+      border-left:4px solid var(--accent);
+      padding-left:1.4rem;
+    }
+
+    main {
+      flex:1;
+      padding:1.8rem 2rem;
+      overflow-y:auto;
+    }
+
+    .filters { margin-bottom:2.2rem; }
+    #search {
+      width:100%; max-width:520px;
+      padding:0.9rem 1.3rem;
+      font-size:1.05rem;
+      border:1px solid #333;
+      border-radius:8px;
+      background:#111;
+      color:white;
+    }
+    .tag-cloud {
+      display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1.2rem;
+    }
+    .tag {
+      background:#222; color:#ddd; padding:0.48rem 1rem;
+      border-radius:999px; font-size:0.92rem; cursor:pointer;
+    }
+    .tag:hover { background:#333; }
+    .tag.active { background:var(--accent); color:#000; font-weight:600; }
+
+    .grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(265px,1fr));
+      gap:1.5rem;
+    }
+    .card {
+      background:var(--card);
+      border-radius:10px;
+      overflow:hidden;
+      transition:transform .18s;
+    }
+    .card:hover { transform:translateY(-5px); }
+    .card img { width:100%; height:250px; object-fit:cover; }
+    .info { padding:1.1rem; }
+    .price { color:#7dd47a; font-size:1.38rem; font-weight:700; margin:0.4rem 0 0.8rem; }
+    .buy-btn {
+      background:#25D366; color:white; border:none; padding:0.82rem;
+      border-radius:8px; font-weight:600; cursor:pointer; width:100%; margin-top:0.9rem;
+    }
+
+    .announce-list { max-width:800px; margin:0 auto; }
+    .announce-item {
+      background:#1a1a1a;
+      padding:1.3rem 1.7rem;
+      margin-bottom:1.4rem;
+      border-radius:10px;
+      border-left:4px solid var(--accent);
+    }
+
+    #admin {
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.94);
+      z-index:9999;
+      overflow-y:auto;
+      padding:1rem;
+    }
+    .admin-box {
+      background:#0f0f0f;
+      max-width:960px;
+      margin:1.4rem auto;
+      padding:1.9rem 2.2rem;
+      border-radius:10px;
+      border:1px solid var(--accent);
+    }
+    input, textarea {
+      background:#111; color:white; border:1px solid #333;
+      padding:0.7rem; border-radius:6px; width:100%; margin:0.45rem 0;
+    }
+    .admin-btn {
+      background:var(--accent); color:black; border:none;
+      padding:0.7rem 1.4rem; border-radius:6px; cursor:pointer; font-weight:600;
+    }
+    .danger-btn { background:#c0392b; color:white; }
+    .tag-item {
+      background:#222; padding:0.5rem 1rem; border-radius:999px;
+      display:inline-flex; align-items:center; gap:0.6rem;
+      margin:0.4rem 0.5rem 0.4rem 0;
+    }
+    .tag-item button {
+      background:#d32f2f; color:white; border:none;
+      width:22px; height:22px; border-radius:50%; cursor:pointer;
+    }
+
+    @media (max-width:860px) {
+      .layout { flex-direction:column; }
+      aside { width:100%; border-right:none; border-bottom:1px solid #222; }
+      .nav { display:flex; justify-content:center; gap:1.2rem; flex-wrap:wrap; padding:0.8rem; }
+      .nav-item { padding:0.7rem 1.3rem; font-size:1rem; }
+      main { padding:1.2rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="title">Men's Fashion</h1>
+  <div class="dots" onclick="checkAdmin()">⋯</div>
+</header>
+
+<div class="layout">
+
+  <!-- Left sidebar / navigator -->
+  <aside>
+    <div class="nav">
+      <div class="nav-item active" onclick="showSection('shop')">Main Shop</div>
+      <div class="nav-item" onclick="showSection('announcements')">Announcements</div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main>
+
+    <!-- Shop content -->
+    <div id="shop-section">
+      <div class="filters">
+        <input type="text" id="search" placeholder="Search name, description, tags…" autocomplete="off">
+        <div class="tag-cloud" id="tag-cloud"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <!-- Announcements content -->
+    <div id="announcements-section" style="display:none;">
+      <h2 style="margin-bottom:1.6rem; color:var(--accent);">Announcements</h2>
+      <div class="announce-list" id="announce-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Admin Panel -->
+<div id="admin">
+  <div class="admin-box">
+
+    <h2 style="color:var(--accent); text-align:center; margin-bottom:1.8rem;">Admin Panel</h2>
+    <button class="admin-btn danger-btn" style="float:right;" onclick="closeAdmin()">Close</button>
+
+    <!-- Website settings -->
+    <section>
+      <h3>Website appearance</h3>
+      <label>Site title</label>
+      <input id="inp-title" placeholder="Men's Fashion">
+      <button class="admin-btn" onclick="saveTitle()">Save title</button>
+
+      <label>Accent color (hex)</label>
+      <input id="inp-color" value="#c9a227">
+      <button class="admin-btn" onclick="saveColor()">Apply color</button>
+    </section>
+
+    <!-- WhatsApp default -->
+    <section style="margin-top:2rem;">
+      <h3>WhatsApp default link</h3>
+      <input id="inp-wa-default" placeholder="https://wa.me/91...">
+      <button class="admin-btn" onclick="saveWaDefault()">Save default WA</button>
+    </section>
+
+    <!-- Tags -->
+    <section style="margin-top:2rem;">
+      <h3>Tags</h3>
+      <input id="inp-new-tag" placeholder="New tag name">
+      <button class="admin-btn" onclick="addTag()">Add tag</button>
+      <div id="admin-tags" style="margin-top:1rem;"></div>
+    </section>
+
+    <!-- Announcements -->
+    <section style="margin-top:2rem;">
+      <h3>Announcements</h3>
+      <textarea id="inp-announce" rows="3" placeholder="New announcement…"></textarea>
+      <button class="admin-btn" onclick="addAnnouncement()">Add</button>
+      <div id="admin-announces" style="margin-top:1.2rem;"></div>
+    </section>
+
+    <!-- Products -->
+    <section style="margin-top:2.4rem;">
+      <h3>Products</h3>
+      <input id="p-name" placeholder="Product name">
+      <input id="p-price" type="number" placeholder="Price" min="99">
+      <textarea id="p-desc" rows="3" placeholder="Description…"></textarea>
+      <label>Image</label>
+      <input type="file" id="p-image" accept="image/*">
+      <label>Custom WhatsApp link (optional)</label>
+      <input id="p-wa" placeholder="https://wa.me/...">
+      <div id="tag-checkboxes" style="margin:1rem 0;"></div>
+      <button class="admin-btn" onclick="addProduct()">Add product</button>
+
+      <div id="admin-products" style="margin-top:2rem;"></div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+// ──────────────────────────────────────────────
+// Data & Storage
+// ──────────────────────────────────────────────
+let products = JSON.parse(localStorage.getItem('mf_products')) || [];
+let tags     = JSON.parse(localStorage.getItem('mf_tags'))     || [];
+let announces = JSON.parse(localStorage.getItem('mf_announces')) || [];
+let searchTerm = '';
+let activeTag = null;
+
+// Load saved settings
+document.getElementById('title').textContent = localStorage.getItem('mf_title') || "Men's Fashion";
+document.documentElement.style.setProperty('--accent', localStorage.getItem('mf_color') || '#c9a227');
+
+// ──────────────────────────────────────────────
+// Render functions
+// ──────────────────────────────────────────────
+function renderAll() {
+  renderProducts();
+  renderTagCloud();
+  renderAdminTags();
+  renderAdminAnnounces();
+  renderAdminProducts();
+  renderTagCheckboxes();
+}
+
+function renderProducts() {
+  let filtered = products;
+
+  if (searchTerm.trim()) {
+    const q = searchTerm.toLowerCase().trim();
+    filtered = filtered.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      p.desc.toLowerCase().includes(q)
+    );
+  }
+
+  if (activeTag !== null) {
+    filtered = filtered.filter(p => p.tags?.includes(activeTag));
+  }
+
+  document.getElementById('grid').innerHTML = filtered.length === 0
+    ? '<p style="grid-column:1/-1; text-align:center; padding:5rem 1rem; color:#666;">No matching products</p>'
+    : filtered.map(p => {
+        const tagNames = p.tags?.map(id => tags.find(t => t.id === id)?.name || '').filter(Boolean) || [];
+        return `
+        <div class="card">
+          <img src="${p.img}" alt="${p.name}">
+          <div class="info">
+            <h3>${p.name}</h3>
+            <div class="price">₹${Number(p.price).toLocaleString()}</div>
+            ${tagNames.length ? `<div class="tags-small">${tagNames.map(n => `<span>${n}</span>`).join('')}</div>` : ''}
+            <p style="color:var(--text-light); margin:0.7rem 0;">${p.desc || 'No description'}</p>
+            <button class="buy-btn" onclick="openWhatsApp('${p.wa || localStorage.getItem('mf_wa_default') || ''}', '${encodeURIComponent(p.name)}')">
+              Buy on WhatsApp
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+}
+
+function openWhatsApp(link, name) {
+  if (!link || !link.startsWith('https://wa.me/')) {
+    alert("No WhatsApp link set.\nPlease set a default link in admin panel.");
+    return;
+  }
+  let url = new URL(link);
+  if (!url.searchParams.has('text')) {
+    url.searchParams.set('text', `Hi, interested in ${name}`);
+  }
+  window.open(url.toString(), '_blank');
+}
+
+function renderTagCloud() {
+  const used = new Set(products.flatMap(p => p.tags || []));
+  const visible = tags.filter(t => used.has(t.id));
+  document.getElementById('tag-cloud').innerHTML = visible.map(t => {
+    const isActive = activeTag === t.id ? ' active' : '';
+    return `<div class="tag${isActive}" onclick="toggleTag(${t.id})">${t.name}</div>`;
+  }).join('');
+}
+
+function toggleTag(id) {
+  activeTag = activeTag === id ? null : id;
+  renderTagCloud();
+  renderProducts();
+}
+
+document.getElementById('search').addEventListener('input', e => {
+  searchTerm = e.target.value;
+  renderProducts();
+});
+
+// ──────────────────────────────────────────────
+// Sidebar navigation
+// ──────────────────────────────────────────────
+function showSection(section) {
+  document.getElementById('shop-section').style.display = section === 'shop' ? 'block' : 'none';
+  document.getElementById('announcements-section').style.display = section === 'announcements' ? 'block' : 'none';
+
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ──────────────────────────────────────────────
+// Admin Panel Logic
+// ──────────────────────────────────────────────
+function checkAdmin() {
+  const code = prompt("Enter admin code:");
+  if (code === "MF399") {
+    document.getElementById('admin').style.display = 'flex';
+    // Load current values
+    document.getElementById('inp-title').value = document.getElementById('title').textContent;
+    document.getElementById('inp-color').value = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    document.getElementById('inp-wa-default').value = localStorage.getItem('mf_wa_default') || '';
+    renderTagCheckboxes();
+  } else if (code !== null) {
+    alert("Wrong code");
+  }
+}
+
+function closeAdmin() {
+  document.getElementById('admin').style.display = 'none';
+}
+
+// Title & Theme
+function saveTitle() {
+  const val = document.getElementById('inp-title').value.trim();
+  if (val) {
+    document.getElementById('title').textContent = val;
+    localStorage.setItem('mf_title', val);
+  }
+}
+
+function saveColor() {
+  const val = document.getElementById('inp-color').value.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+    document.documentElement.style.setProperty('--accent', val);
+    localStorage.setItem('mf_color', val);
+  } else {
+    alert("Please enter a valid hex color (e.g. #c9a227)");
+  }
+}
+
+// WhatsApp Default
+function saveWaDefault() {
+  const val = document.getElementById('inp-wa-default').value.trim();
+  if (val === '' || val.startsWith('https://wa.me/')) {
+    localStorage.setItem('mf_wa_default', val);
+    alert("Default WhatsApp link saved!");
+  } else {
+    alert("Link must start with https://wa.me/ or be empty");
+  }
+}
+
+// Tags
+function addTag() {
+  const name = document.getElementById('inp-new-tag').value.trim();
+  if (!name) return;
+  if (tags.some(t => t.name.toLowerCase() === name.toLowerCase())) {
+    alert("Tag already exists");
+    return;
+  }
+  tags.push({ id: Date.now(), name });
+  localStorage.setItem('mf_tags', JSON.stringify(tags));
+  document.getElementById('inp-new-tag').value = '';
+  renderAll();
+}
+
+function deleteTag(id) {
+  if (!confirm("Delete this tag? Products will lose it.")) return;
+  tags = tags.filter(t => t.id !== id);
+  products.forEach(p => {
+    p.tags = (p.tags || []).filter(tid => tid !== id);
+  });
+  localStorage.setItem('mf_tags', JSON.stringify(tags));
+  localStorage.setItem('mf_products', JSON.stringify(products));
+  renderAll();
+}
+
+function renderAdminTags() {
+  document.getElementById('admin-tags').innerHTML = tags.map(t => `
+    <div class="tag-item">
+      <span>${t.name}</span>
+      <button onclick="deleteTag(${t.id})">×</button>
+    </div>
+  `).join('');
+}
+
+// Announcements (admin)
+function addAnnouncement() {
+  const text = document.getElementById('inp-announce').value.trim();
+  if (!text) return;
+  announces.unshift({ id: Date.now(), text });
+  localStorage.setItem('mf_announces', JSON.stringify(announces));
+  document.getElementById('inp-announce').value = '';
+  renderAdminAnnounces();
+}
+
+function deleteAnnounce(id) {
+  if (!confirm("Delete announcement?")) return;
+  announces = announces.filter(a => a.id !== id);
+  localStorage.setItem('mf_announces', JSON.stringify(announces));
+  renderAdminAnnounces();
+}
+
+function editAnnounce(id) {
+  const ann = announces.find(a => a.id === id);
+  if (!ann) return;
+  const newText = prompt("Edit announcement:", ann.text);
+  if (newText !== null && newText.trim()) {
+    ann.text = newText.trim();
+    localStorage.setItem('mf_announces', JSON.stringify(announces));
+    renderAdminAnnounces();
+  }
+}
+
+function renderAdminAnnounces() {
+  document.getElementById('admin-announces').innerHTML = announces.map(a => `
+    <div style="background:#1a1a1a; padding:0.9rem; margin:0.8rem 0; border-radius:8px;">
+      <p>${a.text}</p>
+      <button class="admin-btn" onclick="editAnnounce(${a.id})">Edit</button>
+      <button class="admin-btn danger-btn" onclick="deleteAnnounce(${a.id})">Delete</button>
+    </div>
+  `).join('');
+}
+
+// Products
+function renderTagCheckboxes(selected = []) {
+  document.getElementById('tag-checkboxes').innerHTML = tags.length === 0
+    ? '<p style="color:#777;">Create tags first</p>'
+    : tags.map(t => `
+      <label style="margin-right:1.2rem; display:inline-block;">
+        <input type="checkbox" value="${t.id}" ${selected.includes(t.id) ? 'checked' : ''}>
+        ${t.name}
+      </label>
+    `).join('');
+}
+
+function addProduct() {
+  const name  = document.getElementById('p-name').value.trim();
+  const price = Number(document.getElementById('p-price').value);
+  const desc  = document.getElementById('p-desc').value.trim();
+  const file  = document.getElementById('p-image').files[0];
+  const wa    = document.getElementById('p-wa').value.trim();
+
+  if (!name || isNaN(price) || price < 1 || !file) {
+    alert("Name, price (>0) and image are required.");
+    return;
+  }
+  if (wa && !wa.startsWith('https://wa.me/')) {
+    alert("WhatsApp link must start with https://wa.me/");
+    return;
+  }
+
+  const selectedTags = [...document.querySelectorAll('#tag-checkboxes input:checked')]
+    .map(cb => Number(cb.value));
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    products.push({
+      id: Date.now(),
+      name,
+      price,
+      desc: desc || "No description",
+      img: e.target.result,
+      wa: wa || "",
+      tags: selectedTags
+    });
+    localStorage.setItem('mf_products', JSON.stringify(products));
+    renderAll();
+    // Clear form
+    document.getElementById('p-name').value = '';
+    document.getElementById('p-price').value = '';
+    document.getElementById('p-desc').value = '';
+    document.getElementById('p-image').value = '';
+    document.getElementById('p-wa').value = '';
+    renderTagCheckboxes([]);
+  };
+  reader.readAsDataURL(file);
+}
+
+function deleteProduct(id) {
+  if (!confirm("Delete this product?")) return;
+  products = products.filter(p => p.id !== id);
+  localStorage.setItem('mf_products', JSON.stringify(products));
+  renderAll();
+}
+
+function editProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+
+  const newName  = prompt("Name:", p.name) || p.name;
+  const newPrice = prompt("Price:", p.price) || p.price;
+  const newDesc  = prompt("Description:", p.desc) || p.desc;
+  const newWa    = prompt("WhatsApp link (leave empty for default):", p.wa || "") || "";
+
+  p.name  = newName.trim();
+  p.price = Number(newPrice);
+  p.desc  = newDesc.trim();
+  p.wa    = newWa.trim();
+
+  renderTagCheckboxes(p.tags || []);
+  const saveBtn = document.createElement("button");
+  saveBtn.textContent = "Save Changes";
+  saveBtn.className = "admin-btn";
+  saveBtn.style.background = "#27ae60";
+  saveBtn.onclick = () => {
+    p.tags = [...document.querySelectorAll('#tag-checkboxes input:checked')].map(el => Number(el.value));
+    localStorage.setItem('mf_products', JSON.stringify(products));
+    renderAll();
+    saveBtn.remove();
+  };
+  document.getElementById("tag-checkboxes").parentElement.appendChild(saveBtn);
+
+  if (confirm("Change image?")) {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        p.img = ev.target.result;
+        localStorage.setItem('mf_products', JSON.stringify(products));
+        renderAll();
+      };
+      reader.readAsDataURL(file);
+    };
+    input.click();
+  }
+}
+
+function renderAdminProducts() {
+  document.getElementById("admin-products").innerHTML = products.map(p => {
+    const tagStr = p.tags?.map(id => tags.find(t => t.id === id)?.name || "").filter(Boolean).join(", ");
+    return `
+      <div style="background:#1a1a1a; padding:1rem; margin:1.2rem 0; border-radius:8px;">
+        <strong>${p.name}</strong> – ₹${p.price.toLocaleString()}
+        <br><small>${p.desc}</small>
+        ${tagStr ? `<br><small>Tags: ${tagStr}</small>` : ""}
+        <br><img src="${p.img}" style="max-height:100px; margin:0.6rem 0; border-radius:6px; display:block;">
+        <div style="margin-top:0.8rem;">
+          <button class="admin-btn" onclick="editProduct(${p.id})">Edit</button>
+          <button class="admin-btn danger-btn" onclick="deleteProduct(${p.id})">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Initial render call
+renderAll();
+</script>
+</body>
+</html>
